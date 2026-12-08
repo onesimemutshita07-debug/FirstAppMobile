@@ -1,82 +1,74 @@
 package com.example.firstappmobile
 
-import android.app.Activity
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ListView
-import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
-data class StudentGrade(
-    val studentName: String,
-    val subject: String,
-    val grade: Double
-)
-
-class MainActivity : Activity() {
-
-    private val studentGrades = mutableListOf<StudentGrade>()
-
-    private lateinit var adapter: StudentAdapter
+class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setContentView(R.layout.activity_main)
+        setContent {
+            MaterialTheme {
+                StudentScreen()
+            }
+        }
+    }
+}
 
-        val studentName = findViewById<EditText>(R.id.studentName)
-        val subject = findViewById<EditText>(R.id.subject)
-        val grade = findViewById<EditText>(R.id.grade)
+@Composable
+fun StudentScreen() {
 
-        val addButton = findViewById<Button>(R.id.addButton)
+    var studentName by remember { mutableStateOf("") }
+    var subject by remember { mutableStateOf("") }
+    var grade by remember { mutableStateOf("") }
 
-        val studentList = findViewById<ListView>(
-            R.id.studentList
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+
+        Text(
+            text = "Student Grade Management",
+            style = MaterialTheme.typography.headlineSmall
         )
 
-        adapter = StudentAdapter(this, studentGrades)
+        OutlinedTextField(
+            value = studentName,
+            onValueChange = { studentName = it },
+            label = { Text("Student name") },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-        studentList.adapter = adapter
+        OutlinedTextField(
+            value = subject,
+            onValueChange = { subject = it },
+            label = { Text("Subject") },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-        addButton.setOnClickListener {
+        OutlinedTextField(
+            value = grade,
+            onValueChange = { grade = it },
+            label = { Text("Grade") },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            val name = studentName.text.toString().trim()
-            val subjectName = subject.text.toString().trim()
-            val gradeValue = grade.text.toString().toDoubleOrNull()
-
-            if (name.isEmpty() ||
-                subjectName.isEmpty() ||
-                gradeValue == null
-            ) {
-
-                Toast.makeText(
-                    this,
-                    "Please enter valid information",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-            } else {
-
-                val student = StudentGrade(
-                    name,
-                    subjectName,
-                    gradeValue
-                )
-
-                studentGrades.add(student)
-
-                adapter.notifyDataSetChanged()
-
-                studentName.text.clear()
-                subject.text.clear()
-                grade.text.clear()
-
-                Toast.makeText(
-                    this,
-                    "Student added successfully",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+        Button(
+            onClick = {
+                // A completer.
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Add Student")
         }
     }
 }
